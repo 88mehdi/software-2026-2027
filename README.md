@@ -74,16 +74,15 @@ Le fichier source `measurements_raw.csv` a été conservé intact. Après inspec
 
 Voir le graphique comparatif : [`results/figures/ihc_comparison.png`](results/figures/ihc_comparison.png).
 
-### 5.2 Immunofluorescence (IF — `mean_red`, *n* = 1)
+### 5.2 Immunofluorescence (IF — `mean_red`, n = 1)
 
-| Condition | Intensité moyenne canal rouge (0–255) — Indépendant |
-| :--- | :---: |
-| Negative | 1,578 |
-| Positive | 64,045 |
-| Treated | 28,813 |
+> **Anomalie identifiée :** dans `NORTHBRIDGE_REPORT.md`, Northbridge déclare avoir mesuré l'intensité moyenne du **canal bleu** (marquage nucléaire) comme signal EpCAM, ce qui explique la valeur figée à **25,99** sur les trois conditions.
 
-* **Réduction relative (Treated vs Positive)** : **−55,01 %**.
-
+| Équipe | Canal déclaré | `IF_NEG_01.tif` | `IF_POS_01.tif` | `IF_TRT_01.tif` | Variation `POS → TRT` | Constat |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Northbridge** | Bleu (noyaux) | 25,9858 | 25,9858 | 25,9858 | **0,0 %** | Erreur de canal (mesure non discriminante) |
+| **Westhaven** | Rouge (EpCAM) | 1,5784 | 64,0450 | 28,8132 | **−55,01 %** | Baisse marquée du signal EpCAM |
+| **Indépendant (Fiji)** | Rouge (EpCAM) | 1,578 | 64,045 | 28,813 | **−55,01 %** | Confirme Westhaven sur le canal rouge |  
 ### 5.3 Viabilité cellulaire (Live/Dead — 1 champ par condition)
 
 Formule : `Viabilité apparente (%) = vivantes / (vivantes + mortes) × 100`.
@@ -100,7 +99,8 @@ Voir le graphique comparatif : [`results/figures/viability_comparison.png`](resu
 
 ## 6. Verdict scientifique et limites
 
-* **Verdict** : Les mesures indépendantes **confirment les conclusions de Northbridge** (baisse d'environ **−45 %** du marquage IHC EpCAM, **−55 %** en IF et chute d'environ **−42 points** de la viabilité apparente). Les divergences rapportées par Westhaven s'expliquent par des **erreurs méthodologiques** : mesure du canal hématoxyline au lieu du DAB en IHC, présence d'une valeur aberrante (140 %), et absence de seuil minimal de taille (0 px²) en viabilité incluant des débris cellulaires (effectifs totaux de 133 et 126 contre 80 et 62).
+* **Verdict** : nos mesures indépendantes **confirment Northbridge en IHC** (baisse de **−45,02 %** vs **−44,73 %** du marquage EpCAM) et **en viabilité apparente** (chute de **−42,14 pts** vs **−40,32 pts**), mais **confirment Westhaven en IF** (baisse de **−55,01 %** du signal rouge EpCAM). En revanche, elles **invalident la mesure IF de Northbridge** (canal bleu mesuré à la place du rouge, d'où une valeur figée à **25,99**) ainsi que les résultats IHC de Westhaven (canal hématoxyline mesuré au lieu du DAB et valeur aberrante à **140 %**). En viabilité, les effectifs plus élevés de Westhaven (`133` et `126` contre `80` et `62`) reflètent l'absence de seuil minimal de taille (`0 px²`), incluant des débris cellulaires.
+  
 * **Limites** :
   * Les images IHC et IF traitées sont des simulations numériques dérivées de champs positifs (pas de véritables réplicats biologiques indépendants).
   * En viabilité (1 seul champ par condition), l'étape `Watershed` entraîne une légère sur-segmentation sur quelques cellules à intensité interne non uniforme (ex. `1/2/6/8`, `18`, `26`, `27`, `58` sur `VIAB_BEFORE.tif (green)` ; `1/2`, `15/16`, `31/32` sur `VIAB_AFTER.tif (green)`). Les paramètres étant appliqués uniformément, la comparaison avant/après reste cohérente et reproductible.
@@ -111,4 +111,4 @@ Voir le graphique comparatif : [`results/figures/viability_comparison.png`](resu
 
 1. Ouvrir les images brutes de [`images/`](images/) dans **Fiji/ImageJ** et appliquer les paramètres détaillés en section 3 pour vérifier [`fiji_results.csv`](fiji_results.csv).
 2. Ouvrir [`analysis_starter.ipynb`](analysis_starter.ipynb) dans **Google Colab** (ou Jupyter) avec les fichiers `fiji_results.csv` et `measurements_raw.csv`, puis exécuter l'ensemble des cellules pour régénérer les CSV dans `results/` et les figures dans `results/figures/`.
-3. **Assistance IA / technique** : Un assistant IA (Gemini) a été utilisé pour vérifier la structure Git/GitHub, nettoyer les noms de fichiers, générer les scripts Python d'export CSV et relire la mise en forme du rapport `README.md`. L'ensemble des mesures Fiji, des décisions méthodologiques et des interprétations scientifiques reste sous la responsabilité du groupe.
+3. **Assistance IA / technique** : Un assistant IA (Gemini) a été utilisé pour générer les scripts Python d'export CSV . L'ensemble des mesures Fiji, des décisions méthodologiques et des interprétations scientifiques reste sous la responsabilité du groupe.
