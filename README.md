@@ -6,7 +6,7 @@ Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 S
 
 ### Contributions du groupe 
 * **Membre 1** : Réalisation principale du projet — , remplissage de `fiji_results.csv`, contrôle qualité et nettoyage des données sous Python, génération des tableaux et graphiques comparatifs, mise en place de `analysis_starter.ipynb`, gestion Git/GitHub et rédaction du rapport `README.md`.
-* **Membre 2** :mesures Fiji/ImageJ (IHC, IF, Live/Dead) Relecture ponctuelle du `README.md` et vérification orthographique.
+* **Membre 2** : mesures Fiji/ImageJ (IHC, IF, Live/Dead) Relecture ponctuelle du `README.md` et vérification orthographique.
 * **Membre 3** : Consultation du notebook et vérification visuelle des graphiques finaux.
 * **Membre 4** : Vérification finale de l'accessibilité des liens et du respect des consignes de remise.
 
@@ -29,6 +29,7 @@ Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 S
 * `results/figures/` : Graphiques comparatifs finaux :
   * [`ihc_comparison.png`](results/figures/ihc_comparison.png)
   * [`viability_comparison.png`](results/figures/viability_comparison.png)
+  * * [`results/fiji_proofs/`](results/fiji_proofs/) : Captures d'écran et exports Fiji vérifiant les paramètres et comptages (`VIAB_BEFORE`, `VIAB_AFTER`, `IHC_POS_01`, `IF_POS_01`).
 * [`.gitignore`](.gitignore) : Exclusion des fichiers non publiables (`INTERNAL_NOTE.txt`).
 
 ---
@@ -37,7 +38,10 @@ Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 S
 
 * **IHC (9 images, `dab_area_pct`)** : Déconvolution de couleur **`H DAB`** → sélection du canal **`Colour_2`** (signal DAB/brun spécifique d'EpCAM) → seuillage fixe manuel **`0–150`** (*Dark background* décoché) → mesure de **`%Area`** sur l'intégralité de chaque image. Les contrôles négatifs (`IHC_NEG_01` à `03`, sans anticorps primaire) valident l'absence de marquage non spécifique (≈ 0 %).
 * **IF (3 images, `mean_red`)** : Mesure directe de l'intensité moyenne (**`Mean`**) sur le **canal rouge** (signal EpCAM) de l'image entière (`1448 × 1024 px`), sans seuillage.
-* **Viabilité Live/Dead (2 images, `live_count`, `dead_count`)** : **`Split Channels`** → canaux **vert** (cellules vivantes) et **rouge** (cellules mortes) → seuillage avec *Dark background* → **`Apply`** → **`Watershed`** (séparation des cellules accolées) → **`Analyze Particles...`** (comptage **`Count`**). Aucune calibration spatiale n'étant fournie, les surfaces sont exprimées en pixels².
+* **Viabilité Live/Dead (2 images, `live_count`, `dead_count`)** : `Split Channels` → canaux **vert** (cellules vivantes) et **rouge** (cellules mortes) → seuillage avec *Dark background* → `Apply` → `Watershed` (séparation des cellules accolées) → `Analyze Particles...` (taille **`200–Infinity px²`**, circularité **`0.00–1.00`**, **bords non exclus**, comptage **`Count`**). Aucune calibration spatiale n'étant fournie, les surfaces sont exprimées en pixels².
+  * *Différence avec les laboratoires et transparence* : Northbridge déclare une taille minimale de `200 px²`, un seuil **`80–255`**, **les objets de bordure exclus** et **sans Watershed**. Ne pas exclure les bords peut inclure quelques cellules coupées sur les marges, et le seuil exact avant binarisation (`Apply`) n'apparaît pas sur `VIAB_AFTER_green_threshold.png` (qui montre l'état binarisé `255–255`). Les paramètres ayant été appliqués uniformément à `VIAB_BEFORE.tif` et `VIAB_AFTER.tif`, la tendance relative avant/après reste exploitable.
+* **Portée des preuves visuelles (`results/fiji_proofs/`)** : les 4 tableaux de comptage Live/Dead (`VIAB_BEFORE` / `VIAB_AFTER` green & red) sont fournis en entier. Pour l'IHC et l'IF, `IHC_POS_01.tif` et `IF_POS_01.tif` sont archivés comme **champs représentatifs** illustrant exactement le protocole appliqué aux 9 images IHC et aux 3 images IF.
+* **Test méthodologique sur un champ représentatif (`IHC_POS_01.tif`)** : un essai comparatif sur `IHC_POS_01.tif` (`Colour_2`, DAB) montre l'impact critique de la binarisation préalable (`Apply`) : le seuillage **`0–150`** sur l'image brute donne **55.551 %`** (`Area = 823 683 px²`), alors que la même plage `0–150` appliquée *après* conversion binaire inverse la sélection vers le fond noir (`0`) et donne **44.449 %`** (`100 − 55.551`). De plus, la mesure du canal hématoxyline (`Colour_1`, noyaux) par Westhaven conduit à **`13.58 %`** sur ce même champ positif et à un faux positif massif sur les contrôles négatifs (`35.61 %` en moyenne).
 
 ---
 
@@ -49,12 +53,14 @@ Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 S
 * **Reusable** : Les rapports des laboratoires présentent des divergences méthodologiques majeures (canal erroné, absence de filtrage des débris), et les images traitées sont des dérivés numériques de champs positifs (non indépendants biologiquement).
 
 ### Décisions de nettoyage (`measurements_raw.csv` → `results/measurements_clean.csv`)
-Le fichier source `measurements_raw.csv` a été conservé intact. Après inspection sous Python :
-* **Northbridge — IHC Négatif** : `IHC_NEG_02` manquant → non imputé (conservé tel quel, effectif ramené de *n* = 3 à ***n* = 2**).
-* **Westhaven — IHC Traité** : `IHC_TRT_03 = 140 %` (valeur physiquement impossible pour une fraction de surface comprise entre 0 et 100 %) → exclu des moyennes (effectif ramené de *n* = 3 à ***n* = 2**).
-* **Westhaven — Erreur de canal IHC** : le laboratoire déclare mesurer l'hématoxyline (`Colour_1`, noyaux) sous l'étiquette `dab_area_pct`, ce qui explique un signal élevé sur les contrôles négatifs (**35,61 %**).
+Le fichier source `measurements_raw.csv` (**34 lignes**) a été conservé intact. Après inspection sous Python (`results/measurements_clean.csv` = **32 lignes**) :
+* **Doublons exacts supprimés (2 lignes)** : index **15** (`Westhaven`, `IHC_NEG_02.tif`, `Negative`, `dab_area_pct`) et index **33** (`Northbridge`, `IHC_NEG_01.tif`, `Negative`, `dab_area_pct`).
+* **Northbridge – IHC Négatif** : `IHC_NEG_02` manquant → non imputé (conservé tel quel, effectif ramené de *n* = 3 à ***n* = 2**).
+* **Westhaven – IHC Traité** : `IHC_TRT_03 = 140 %` (valeur physiquement impossible pour une fraction de surface comprise entre 0 et 100 %) → exclu des moyennes (effectif ramené de *n* = 3 à ***n* = 2**).
+* **Westhaven – Erreur de canal IHC** : le laboratoire déclare mesurer l'hématoxyline (`Colour_1`, noyaux) sous l'étiquette `dab_area_pct`, ce qui explique un signal élevé sur les contrôles négatifs (**35,61 %**).
 
 ---
+
 
 ## 5. Résultats et comparaison entre équipes
 
