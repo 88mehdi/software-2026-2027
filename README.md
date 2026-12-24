@@ -1,48 +1,114 @@
-# CASE 2 — Projet ASTER : Audit d'imagerie CCR (`software-2026-2027`)
+# CASE 2 — Projet ASTER : Audit indépendant d'imagerie CCR (`software-2026-2027`)
 
-Analyse reproductible des données d'imagerie (IHC, IF et viabilité cellulaire Live/Dead) réalisée avec **Fiji/ImageJ** et **Python (Google Colab)**.
+## 1. Objectif scientifique et contributions
 
-## Structure du dépôt
-- `images/` : 14 images `.tif` brutes (9 IHC, 3 IF, 2 viabilité).
-- `fiji_results.csv` : Tableau consolidé des 16 mesures extraites sous Fiji.
-- `software.ipynb` : Notebook d'analyse statistique et de génération des graphiques.
-- `results/` : Graphiques finaux (`plot_ihc.png`, `plot_if.png`, `plot_viability.png`) et preuves Fiji.
-- `NORTHBRIDGE_REPORT.md` & `WESTHAVEN_MEMO.md` : Rapports de contexte.
+Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 Sciences Pharmacologiques, 2026–2027), ce dépôt présente un audit indépendant et reproductible des données d'imagerie simulées du cancer colorectal (CCR) portant sur le marqueur **EpCAM** (immunohistochimie IHC, immunofluorescence IF) et la **viabilité cellulaire Live/Dead**. L'objectif est de départager les conclusions contradictoires du **Northbridge Institute for Experimental Pharmacology** et du **Westhaven Centre for Scientific Reproducibility** à partir de mesures vérifiées sous **Fiji/ImageJ** et d'une analyse comparative sous **Python (Google Colab)**.
 
-*(Note de sécurité : `INTERNAL_NOTE.txt` est exclu du suivi Git via `.gitignore`.)*
+### Contributions du groupe (anonymisées)
+* **Membre 1** : Acquisition et vérification des mesures Fiji/ImageJ (IHC, IF, Live/Dead), saisie de `fiji_results.csv`.
+* **Membre 2** : Contrôle qualité des données (`measurements_raw.csv`), nettoyage et génération des synthèses CSV sous Python.
+* **Membre 3** : Réalisation des graphiques comparatifs, mise en page de `analysis_starter.ipynb` et vérification des sorties visibles.
+* **Membre 4** : Gestion Git/GitHub (branches, commits, `.gitignore`), audit FAIR et rédaction de `README.md`.
 
-## Méthodologie Fiji/ImageJ
-- **IHC (9 images, `dab_area_pct`)** : Déconvolution de couleur `H DAB` → canal `Colour_2` (DAB/brun) → seuil fixe manuel **`0–150`** (*Dark background* décoché) → mesure **`%Area`**.
-- **IF (3 images, `mean_red`)** : Mesure de l'intensité moyenne (**`Mean`**) sur le canal rouge de l'image entière (`1448 × 1024` px) sans seuillage.
-- **Viabilité Live/Dead (2 images)** : `Split Channels` → canaux `(green)` (vivantes) et `(red)` (mortes) → seuil avec *Dark background* → `Apply` → `Watershed` → `Analyze Particles...` (comptage `Count`).
+*(Conformément aux consignes, les noms et numéros d'inscription ne figurent que dans le formulaire de soumission.)*
 
-## Résultats principaux
+---
 
-### 1. Immunohistochimie (IHC — `%Area` DAB, n = 3)
-| Condition | Moyenne (%) | Écart-type | Min – Max |
-| :--- | :---: | :---: | :---: |
-| Negative | 0.001 | 0.002 | 0.000 – 0.004 |
-| Positive | 55.367 | 1.101 | 54.186 – 56.365 |
-| Treated | 30.439 | 3.790 | 26.617 – 34.196 |
+## 2. Structure du dépôt
 
-- **Réduction relative (`Treated` vs `Positive`)** : **−45,02 %**.
+* [`images/`](images/) : 14 images `.tif` brutes et inchangées (9 IHC, 3 IF, 2 viabilité).
+* [`NORTHBRIDGE_REPORT.md`](NORTHBRIDGE_REPORT.md) & [`WESTHAVEN_MEMO.md`](WESTHAVEN_MEMO.md) : Rapports initiaux des deux laboratoires (affirmations à évaluer).
+* [`measurements_raw.csv`](measurements_raw.csv) : Export brut intact des deux laboratoires.
+* [`fiji_results.csv`](fiji_results.csv) : 16 mesures indépendantes extraites sous Fiji/ImageJ (valeurs numériques avec point décimal).
+* [`analysis_starter.ipynb`](analysis_starter.ipynb) : Notebook Python/Colab complété et exécuté avec sorties visibles.
+* [`results/`](results/) : Tableaux nettoyés et synthèses générés par Python :
+  * [`measurements_clean.csv`](results/measurements_clean.csv)
+  * [`comparison_all.csv`](results/comparison_all.csv)
+  * [`ihc_summary.csv`](results/ihc_summary.csv)
+  * [`viability_summary.csv`](results/viability_summary.csv)
+* `results/figures/` : Graphiques comparatifs finaux :
+  * [`ihc_comparison.png`](results/figures/ihc_comparison.png)
+  * [`viability_comparison.png`](results/figures/viability_comparison.png)
+* [`.gitignore`](.gitignore) : Exclusion des fichiers non publiables (`INTERNAL_NOTE.txt`).
 
-### 2. Immunofluorescence (IF — `Mean` canal rouge, n = 1)
-| Condition | Intensité moyenne (`0–255`) |
+---
+
+## 3. Méthodologie Fiji/ImageJ
+
+* **IHC (9 images, `dab_area_pct`)** : Déconvolution de couleur **`H DAB`** → sélection du canal **`Colour_2`** (signal DAB/brun spécifique d'EpCAM) → seuillage fixe manuel **`0–150`** (*Dark background* décoché) → mesure de **`%Area`** sur l'intégralité de chaque image. Les contrôles négatifs (`IHC_NEG_01` à `03`, sans anticorps primaire) valident l'absence de marquage non spécifique (≈ 0 %).
+* **IF (3 images, `mean_red`)** : Mesure directe de l'intensité moyenne (**`Mean`**) sur le **canal rouge** (signal EpCAM) de l'image entière (`1448 × 1024 px`), sans seuillage.
+* **Viabilité Live/Dead (2 images, `live_count`, `dead_count`)** : **`Split Channels`** → canaux **vert** (cellules vivantes) et **rouge** (cellules mortes) → seuillage avec *Dark background* → **`Apply`** → **`Watershed`** (séparation des cellules accolées) → **`Analyze Particles...`** (comptage **`Count`**). Aucune calibration spatiale n'étant fournie, les surfaces sont exprimées en pixels².
+
+---
+
+## 4. Évaluation FAIR et contrôle qualité des données
+
+### Insuffisances FAIR identifiées
+* **Findable / Accessible** : Absence initiale de métadonnées complètes (paramètres d'acquisition, échelle physique, protocoles exacts) et mélange de fichiers internes (`INTERNAL_NOTE.txt`) nécessitant une exclusion via `.gitignore`.
+* **Interoperable** : Formats CSV bruts exploitables mais présence de valeurs aberrantes ou manquantes non documentées ; absence de calibration physique en µm/px.
+* **Reusable** : Les rapports des laboratoires présentent des divergences méthodologiques majeures (canal erroné, absence de filtrage des débris), et les images traitées sont des dérivés numériques de champs positifs (non indépendants biologiquement).
+
+### Décisions de nettoyage (`measurements_raw.csv` → `results/measurements_clean.csv`)
+Le fichier source `measurements_raw.csv` a été conservé intact. Après inspection sous Python :
+* **Northbridge — IHC Négatif** : `IHC_NEG_02` manquant → non imputé (conservé tel quel, effectif ramené de *n* = 3 à ***n* = 2**).
+* **Westhaven — IHC Traité** : `IHC_TRT_03 = 140 %` (valeur physiquement impossible pour une fraction de surface comprise entre 0 et 100 %) → exclu des moyennes (effectif ramené de *n* = 3 à ***n* = 2**).
+* **Westhaven — Erreur de canal IHC** : le laboratoire déclare mesurer l'hématoxyline (`Colour_1`, noyaux) sous l'étiquette `dab_area_pct`, ce qui explique un signal élevé sur les contrôles négatifs (**35,61 %**).
+
+---
+
+## 5. Résultats et comparaison entre équipes
+
+### 5.1 Immunohistochimie (IHC — `%Area` EpCAM)
+
+| Équipe | Condition | Effectif (*n*) | Moyenne (%) | Détails / remarques |
+| :--- | :--- | :---: | :---: | :--- |
+| **Northbridge** (DAB) | Négatif | 2 | 0,00 | `IHC_NEG_02` manquant |
+| **Northbridge** (DAB) | Positif | 3 | 55,51 | Cohérent avec l'audit indépendant |
+| **Northbridge** (DAB) | Traité | 3 | 30,68 | Variation vs Positif : **−44,73 %** |
+| **Westhaven** (Hématoxyline*) | Négatif | 3 | 35,61 | Biais : canal `Colour_1` (noyaux) |
+| **Westhaven** (Hématoxyline*) | Positif | 3 | 15,48 | Non comparable au signal DAB |
+| **Westhaven** (Hématoxyline*) | Traité | 2 | 11,80 | `IHC_TRT_03 = 140 %` exclu ; variation : **−23,77 %** |
+| **Indépendant** (DAB) | Négatif | 3 | 0,001 | Min–Max : 0,000 – 0,004 (σ = 0,002) |
+| **Indépendant** (DAB) | Positif | 3 | 55,367 | Min–Max : 54,186 – 56,365 (σ = 1,101) |
+| **Indépendant** (DAB) | Traité | 3 | 30,439 | Min–Max : 26,617 – 34,196 (σ = 3,790) ; variation : **−45,02 %** |
+
+Voir le graphique comparatif : [`results/figures/ihc_comparison.png`](results/figures/ihc_comparison.png).
+
+### 5.2 Immunofluorescence (IF — `mean_red`, *n* = 1)
+
+| Condition | Intensité moyenne canal rouge (0–255) — Indépendant |
 | :--- | :---: |
-| Negative | 1.578 |
-| Positive | 64.045 |
-| Treated | 28.813 |
+| Negative | 1,578 |
+| Positive | 64,045 |
+| Treated | 28,813 |
 
-- **Réduction relative (`Treated` vs `Positive`)** : **−55,01 %**.
+* **Réduction relative (Treated vs Positive)** : **−55,01 %**.
 
-### 3. Viabilité cellulaire (Live/Dead)
-| Condition | Vivantes | Mortes | Total | Viabilité (%) |
-| :--- | :---: | :---: | :---: | :---: |
-| Before | 75 | 5 | 80 | **93.75 %** |
-| After | 32 | 30 | 62 | **51.61 %** |
+### 5.3 Viabilité cellulaire (Live/Dead — 1 champ par condition)
 
-- **Variation (`After` vs `Before`)** : **−42,14 points**.
+Formule : `Viabilité apparente (%) = vivantes / (vivantes + mortes) × 100`.
 
-## Limite méthodologique
-Lors du comptage automatique de viabilité, l'étape `Watershed` a entraîné une légère sur-segmentation sur quelques cellules à intensité interne non uniforme (ex. `1/2/6/8`, `18`, `26`, `27`, `58` sur `VIAB_BEFORE.tif (green)` ; `1/2`, `15/16`, `31/32` sur `VIAB_AFTER.tif (green)`). Les paramètres étant appliqués de manière uniforme, les résultats restent cohérents et reproductibles.
+| Équipe / méthode | Avant (vivantes / total) | Viabilité avant | Après (vivantes / total) | Viabilité après | Variation |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Northbridge** (≥ 200 px², sans Watershed) | 52 / 57 (5 mortes) | 91,23 % | 28 / 55 (27 mortes) | 50,91 % | **−40,32 pts** |
+| **Westhaven** (≥ 0 px², sans Watershed) | 123 / 133 (10 mortes) | 92,48 % | 81 / 126 (45 mortes) | 64,29 % | **−28,20 pts** |
+| **Indépendant** (Watershed) | 75 / 80 (5 mortes) | 93,75 % | 32 / 62 (30 mortes) | 51,61 % | **−42,14 pts** |
+
+Voir le graphique comparatif : [`results/figures/viability_comparison.png`](results/figures/viability_comparison.png).
+
+---
+
+## 6. Verdict scientifique et limites
+
+* **Verdict** : Les mesures indépendantes **confirment les conclusions de Northbridge** (baisse d'environ **−45 %** du marquage IHC EpCAM, **−55 %** en IF et chute d'environ **−42 points** de la viabilité apparente). Les divergences rapportées par Westhaven s'expliquent par des **erreurs méthodologiques** : mesure du canal hématoxyline au lieu du DAB en IHC, présence d'une valeur aberrante (140 %), et absence de seuil minimal de taille (0 px²) en viabilité incluant des débris cellulaires (effectifs totaux de 133 et 126 contre 80 et 62).
+* **Limites** :
+  * Les images IHC et IF traitées sont des simulations numériques dérivées de champs positifs (pas de véritables réplicats biologiques indépendants).
+  * En viabilité (1 seul champ par condition), l'étape `Watershed` entraîne une légère sur-segmentation sur quelques cellules à intensité interne non uniforme (ex. `1/2/6/8`, `18`, `26`, `27`, `58` sur `VIAB_BEFORE.tif (green)` ; `1/2`, `15/16`, `31/32` sur `VIAB_AFTER.tif (green)`). Les paramètres étant appliqués uniformément, la comparaison avant/après reste cohérente et reproductible.
+
+---
+
+## 7. Reproductibilité et assistance technique
+
+1. Ouvrir les images brutes de [`images/`](images/) dans **Fiji/ImageJ** et appliquer les paramètres détaillés en section 3 pour vérifier [`fiji_results.csv`](fiji_results.csv).
+2. Ouvrir [`analysis_starter.ipynb`](analysis_starter.ipynb) dans **Google Colab** (ou Jupyter) avec les fichiers `fiji_results.csv` et `measurements_raw.csv`, puis exécuter l'ensemble des cellules pour régénérer les CSV dans `results/` et les figures dans `results/figures/`.
+3. **Assistance IA / technique** : Un assistant IA (Gemini) a été utilisé pour vérifier la structure Git/GitHub, nettoyer les noms de fichiers, générer les scripts Python d'export CSV et relire la mise en forme du rapport `README.md`. L'ensemble des mesures Fiji, des décisions méthodologiques et des interprétations scientifiques reste sous la responsabilité du groupe.
