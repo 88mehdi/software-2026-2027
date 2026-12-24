@@ -4,11 +4,11 @@
 
 Dans le cadre du programme **ASTER** (*Open Science & Free Software*, Master 1 Sciences Pharmacologiques, 2026–2027), ce dépôt présente un audit indépendant et reproductible des données d'imagerie simulées du cancer colorectal (CCR) portant sur le marqueur **EpCAM** (immunohistochimie IHC, immunofluorescence IF) et la **viabilité cellulaire Live/Dead**. L'objectif est de départager les conclusions contradictoires du **Northbridge Institute for Experimental Pharmacology** et du **Westhaven Centre for Scientific Reproducibility** à partir de mesures vérifiées sous **Fiji/ImageJ** et d'une analyse comparative sous **Python (Google Colab)**.
 
-### Contributions du groupe (anonymisées)
-* **Membre 1** : Acquisition et vérification des mesures Fiji/ImageJ (IHC, IF, Live/Dead), saisie de `fiji_results.csv`.
-* **Membre 2** : Contrôle qualité des données (`measurements_raw.csv`), nettoyage et génération des synthèses CSV sous Python.
-* **Membre 3** : Réalisation des graphiques comparatifs, mise en page de `analysis_starter.ipynb` et vérification des sorties visibles.
-* **Membre 4** : Gestion Git/GitHub (branches, commits, `.gitignore`), audit FAIR et rédaction de `README.md`.
+### Contributions du groupe 
+* **Membre 1** : Réalisation principale du projet — , remplissage de `fiji_results.csv`, contrôle qualité et nettoyage des données sous Python, génération des tableaux et graphiques comparatifs, mise en place de `analysis_starter.ipynb`, gestion Git/GitHub et rédaction du rapport `README.md`.
+* **Membre 2** :mesures Fiji/ImageJ (IHC, IF, Live/Dead) Relecture ponctuelle du `README.md` et vérification orthographique.
+* **Membre 3** : Consultation du notebook et vérification visuelle des graphiques finaux.
+* **Membre 4** : Vérification finale de l'accessibilité des liens et du respect des consignes de remise.
 
 *(Conformément aux consignes, les noms et numéros d'inscription ne figurent que dans le formulaire de soumission.)*
 
