@@ -147,7 +147,7 @@ Tableaux complets : [comparison_all.csv](results/comparison_all.csv), [ihc_summa
 
 Versions utilisées : ImageJ 1.54u (le moteur de Fiji) avec le plugin Colour Deconvolution de Fiji ; Python 3.13.18, pandas 3.0.5, matplotlib 3.11.2.
 
-Sources : [images](images/), [rapport de Northbridge](NORTHBRIDGE_REPORT.md), [note de Westhaven](WESTHAVEN_MEMO.md). La note interne est exclue par [.gitignore](.gitignore) et n'apparaît pas dans l'historique. Le travail a été fait sur la branche `analyse-independante`, puis fusionné dans `main`.
+Sources : [images](images/), [rapport de Northbridge](NORTHBRIDGE_REPORT.md), [note de Westhaven](WESTHAVEN_MEMO.md). La note interne est exclue par [.gitignore](.gitignore) et n'apparaît pas dans l'historique. Une première version a été préparée sur la branche analyse-fiji-python puis fusionnée dans main ; les révisions suivantes ont été faites directement sur main.
 
 
 
