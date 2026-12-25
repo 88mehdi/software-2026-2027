@@ -1,0 +1,5 @@
+image,type,nombre
+VIAB_BEFORE.tif,live_count,67
+VIAB_BEFORE.tif,dead_count,5
+VIAB_AFTER.tif,live_count,28
+VIAB_AFTER.tif,dead_count,30
