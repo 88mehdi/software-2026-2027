@@ -119,7 +119,7 @@ Voir le graphique comparatif : `results/figures/viability_comparison.png`.
 
 ---
 
-## 7. Reproductibilité et déclaration d'utilisation de l'IA
+## 7. Reproductibilité 
 
 1. Ouvrir les images brutes de `images/` dans **Fiji/ImageJ** et appliquer les paramètres détaillés en section 3 pour vérifier `fiji_results.csv`.
 2. Ouvrir `analysis_starter.ipynb` dans **Google Colab** (ou Jupyter) avec les fichiers `fiji_results.csv` et `measurements_raw.csv`, puis exécuter l'ensemble des cellules pour régénérer les CSV dans `results/` et les figures dans `results/figures/`.
