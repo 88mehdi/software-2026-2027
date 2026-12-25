@@ -1,0 +1,10 @@
+lab,condition,n,mean,std,median,min,max
+Independent,Negative,3,0.0,0.0,0.0,0.0,0.0
+Independent,Positive,3,55.37,1.1,55.55,54.19,56.36
+Independent,Treated,3,30.44,3.79,30.5,26.62,34.2
+Northbridge,Negative,2,0.0,0.0,0.0,0.0,0.0
+Northbridge,Positive,3,55.51,1.09,55.69,54.33,56.5
+Northbridge,Treated,3,30.68,3.81,30.76,26.83,34.45
+Westhaven,Negative,3,35.61,13.55,32.71,23.74,50.37
+Westhaven,Positive,3,15.48,7.23,13.58,9.38,23.47
+Westhaven,Treated,2,11.8,3.01,11.8,9.67,13.93

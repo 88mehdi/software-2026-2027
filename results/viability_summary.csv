@@ -1,0 +1,7 @@
+lab,condition,dead_count,live_count,total_cells,viability_pct
+Independent,After,30.0,32.0,62.0,51.61
+Independent,Before,5.0,75.0,80.0,93.75
+Northbridge,After,27.0,28.0,55.0,50.91
+Northbridge,Before,5.0,52.0,57.0,91.23
+Westhaven,After,45.0,81.0,126.0,64.29
+Westhaven,Before,10.0,123.0,133.0,92.48
